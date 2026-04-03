@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+.env
+venv/
+.pv_venv/
+node_modules/
+uploads/
+instance/
+backend_live.log

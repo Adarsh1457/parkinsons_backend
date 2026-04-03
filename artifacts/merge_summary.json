@@ -1,0 +1,14 @@
+{
+  "total_rows": 8227,
+  "rows_per_source": {
+    "uci_189": 5875,
+    "uci_301": 1207,
+    "kaggle_speech": 755,
+    "uci_174": 195,
+    "kaggle_detection": 195
+  },
+  "class_distribution": {
+    "1": 7419,
+    "0": 808
+  }
+}

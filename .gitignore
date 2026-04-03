@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+uploads/
+instance/
+backend_live.log
+.DS_Store
+node_modules/

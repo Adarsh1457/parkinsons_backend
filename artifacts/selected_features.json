@@ -1,0 +1,13 @@
+[
+  "shimmer",
+  "shimmer_db",
+  "hnr",
+  "nhr",
+  "nhr_hnr_ratio",
+  "jitter_abs",
+  "f0_mean",
+  "jitter_to_shimmer",
+  "f0_min",
+  "f0_max",
+  "jitter_percent"
+]

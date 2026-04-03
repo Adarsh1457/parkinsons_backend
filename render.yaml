@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: parkinsons-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.runtime.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 180 wsgi:app
+    disk:
+      name: parkinsons-backend-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////var/data/parkinsons.db
+      - key: MODEL_ARTIFACTS_PATH
+        value: ./artifacts
+      - key: SCHEDULER_ENABLED
+        value: "false"

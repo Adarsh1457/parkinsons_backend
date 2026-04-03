@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parkinsons Backend Mock Frontend</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2d3a;
+      --muted: #5d6b79;
+      --accent: #0a7a73;
+      --accent-dark: #075e58;
+      --border: #dbe3ea;
+      --ok: #1e8a4a;
+      --warn: #b67917;
+      --bad: #b53c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 10%, #e8f2ef 0, #e8f2ef00 40%), var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1100px, 95vw);
+      margin: 20px auto 40px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero, .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      padding: 14px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.95rem;
+      background: #fcfdff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: white;
+      padding: 8px 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-dark); }
+    button.secondary { background: #4a5d72; }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .ok { color: var(--ok); border-color: #9fd6b3; background: #eaf8ef; }
+    .warn { color: var(--warn); border-color: #f1d59d; background: #fff7e8; }
+    .bad { color: var(--bad); border-color: #f0b3b3; background: #fdecec; }
+
+    .output {
+      border: 1px solid #1e2b37;
+      background: #0f1620;
+      color: #d8e3ee;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 180px;
+      white-space: pre-wrap;
+      line-height: 1.35;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      overflow: auto;
+    }
+
+    .tiny {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Parkinsons Backend Mock Frontend</h1>
+      <p>Use this page to test auth, manual prediction, and audio upload against the new backend.</p>
+    </section>
+
+    <section class="card">
+      <label for="apiBase">API Base URL</label>
+      <input id="apiBase" type="text" value="http://127.0.0.1:5000" />
+      <div class="actions">
+        <button id="pingBtn">Ping Backend</button>
+        <span id="pingStatus" class="pill warn">Not checked</span>
+      </div>
+    </section>
+
+    <section class="row">
+      <article class="card">
+        <h2>Register</h2>
+        <label>Name</label>
+        <input id="regName" value="Test User" />
+        <label>Email</label>
+        <input id="regEmail" value="test@example.com" />
+        <label>Password</label>
+        <input id="regPassword" value="test1234" />
+        <label>Phone</label>
+        <input id="regPhone" value="9999999999" />
+        <label>Gender</label>
+        <select id="regGender">
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+        <div class="actions">
+          <button id="registerBtn">Register</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Login</h2>
+        <label>Email</label>
+        <input id="loginEmail" value="test@example.com" />
+        <label>Password</label>
+        <input id="loginPassword" value="test1234" />
+        <div class="actions">
+          <button id="loginBtn">Login</button>
+          <button class="secondary" id="clearTokenBtn">Clear Token</button>
+        </div>
+        <p class="tiny">Current access token:</p>
+        <textarea id="tokenBox" style="min-height:90px;"></textarea>
+        <p class="tiny">Current refresh token:</p>
+        <textarea id="refreshTokenBox" style="min-height:90px;"></textarea>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="card">
+        <h2>Manual Session Prediction</h2>
+        <label>Features JSON (13 required)</label>
+        <textarea id="manualJson"></textarea>
+        <div class="actions">
+          <button id="manualBtn">POST /api/sessions/manual</button>
+          <button class="secondary" id="presetBtn">Load Low-Risk Preset</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Audio Upload Session</h2>
+        <label>Audio file</label>
+        <input id="audioFile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,.webm,audio/*" />
+        <label>Game Type</label>
+        <select id="gameType">
+          <option value="direct_upload">direct_upload</option>
+          <option value="fappy_bird">fappy_bird</option>
+          <option value="ai_chatter">ai_chatter</option>
+          <option value="call_recorder">call_recorder</option>
+          <option value="voice_task_aah">voice_task_aah</option>
+          <option value="voice_task_pitch">voice_task_pitch</option>
+          <option value="voice_task_volume">voice_task_volume</option>
+          <option value="voice_task_syllables">voice_task_syllables</option>
+          <option value="voice_task_hum">voice_task_hum</option>
+        </select>
+        <label>Duration (seconds)</label>
+        <input id="durationSec" type="number" min="1" step="0.1" value="8" />
+        <div class="actions">
+          <button id="uploadBtn">POST /api/sessions/upload</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="card">
+        <h2>Auth Advanced</h2>
+        <div class="actions">
+          <button id="refreshBtn">POST /api/auth/refresh</button>
+          <button id="logoutBtn" class="secondary">POST /api/auth/logout</button>
+          <button id="getProfileBtn">GET /api/auth/profile</button>
+        </div>
+
+        <label>Update Profile JSON</label>
+        <textarea id="profileUpdateJson" style="min-height:110px;"></textarea>
+        <div class="actions">
+          <button id="updateProfileBtn">PUT /api/auth/profile</button>
+        </div>
+
+        <label>Profile Photo</label>
+        <input id="profilePhotoFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" />
+        <div class="actions">
+          <button id="uploadPhotoBtn">POST /api/auth/profile/photo</button>
+        </div>
+
+        <label>Current Password</label>
+        <input id="currentPassword" type="password" value="test1234" />
+        <label>New Password</label>
+        <input id="newPassword" type="password" value="test12345" />
+        <div class="actions">
+          <button id="changePasswordBtn">PUT /api/auth/change-password</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Sessions Management</h2>
+        <label>History Page</label>
+        <input id="historyPage" type="number" min="1" value="1" />
+        <label>History Per Page</label>
+        <input id="historyPerPage" type="number" min="1" max="50" value="20" />
+        <label>Game Type Filter (optional)</label>
+        <input id="historyGameType" value="" placeholder="manual_input / fappy_bird / ..." />
+        <label>From Date (YYYY-MM-DD)</label>
+        <input id="historyFromDate" value="" placeholder="2026-04-01" />
+        <label>To Date (YYYY-MM-DD)</label>
+        <input id="historyToDate" value="" placeholder="2026-04-30" />
+        <div class="actions">
+          <button id="historyBtn">GET /api/sessions/history</button>
+        </div>
+
+        <label>Session ID</label>
+        <input id="sessionIdInput" placeholder="Paste session_id" />
+        <div class="actions">
+          <button id="getSessionBtn">GET /api/sessions/:id</button>
+          <button id="deleteSessionBtn" class="secondary">DELETE /api/sessions/:id</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="card">
+        <h2>Health</h2>
+        <div class="actions">
+          <button id="healthProfileBtn">GET /api/health/profile</button>
+          <button id="gamesBreakdownBtn">GET /api/health/games-breakdown</button>
+          <button id="weeklyReportBtn">GET /api/health/weekly-report</button>
+        </div>
+        <label>Trend Days (7, 30, 90)</label>
+        <input id="trendDays" type="number" value="30" />
+        <div class="actions">
+          <button id="healthTrendBtn">GET /api/health/trend</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Guardians</h2>
+        <label>Guardian Add JSON</label>
+        <textarea id="guardianAddJson" style="min-height:110px;"></textarea>
+        <div class="actions">
+          <button id="guardianAddBtn">POST /api/guardians/add</button>
+          <button id="guardianListBtn">GET /api/guardians/list</button>
+          <button id="guardianNotifBtn">GET /api/guardians/notifications</button>
+        </div>
+
+        <label>Guardian ID</label>
+        <input id="guardianIdInput" placeholder="Paste guardian_id" />
+        <label>Guardian Update JSON</label>
+        <textarea id="guardianUpdateJson" style="min-height:90px;"></textarea>
+        <div class="actions">
+          <button id="guardianUpdateBtn">PUT /api/guardians/:id</button>
+          <button id="guardianDeleteBtn" class="secondary">DELETE /api/guardians/:id</button>
+        </div>
+
+        <label>Verification Token</label>
+        <input id="guardianVerifyToken" placeholder="Paste token from email" />
+        <div class="actions">
+          <button id="guardianVerifyBtn">Open /api/guardians/verify/:token</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="card">
+        <h2>Games - Fappy Bird</h2>
+        <div class="actions">
+          <button id="fappyStartBtn">POST /api/games/fappy-bird/start</button>
+        </div>
+        <label>Fappy Session Token</label>
+        <input id="fappyToken" placeholder="Auto-filled after start" />
+        <label>Fappy Audio File</label>
+        <input id="fappyFile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,.webm,audio/*" />
+        <label>Score</label>
+        <input id="fappyScore" type="number" value="42" />
+        <label>Duration (seconds)</label>
+        <input id="fappyDuration" type="number" min="1" step="0.1" value="8" />
+        <div class="actions">
+          <button id="fappyCompleteBtn">POST /api/games/fappy-bird/complete</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Games - Voice/Call/Meta</h2>
+        <label>Voice Task Audio File</label>
+        <input id="voiceTaskFile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,.webm,audio/*" />
+        <label>Task Type</label>
+        <select id="voiceTaskType">
+          <option value="aah">aah</option>
+          <option value="pitch">pitch</option>
+          <option value="volume">volume</option>
+          <option value="syllables">syllables</option>
+          <option value="hum">hum</option>
+        </select>
+        <label>Task Score</label>
+        <input id="voiceTaskScore" type="number" step="0.1" value="8.5" />
+        <label>Duration (seconds)</label>
+        <input id="voiceTaskDuration" type="number" min="1" step="0.1" value="8" />
+        <div class="actions">
+          <button id="voiceTaskCompleteBtn">POST /api/games/voice-task/complete</button>
+        </div>
+
+        <label>Call Recorder Audio File</label>
+        <input id="callFile" type="file" accept=".wav,.mp3,.ogg,.flac,.m4a,.webm,audio/*" />
+        <label>Persona</label>
+        <input id="callPersona" value="doctor" />
+        <label>Duration (seconds)</label>
+        <input id="callDuration" type="number" min="1" step="0.1" value="8" />
+        <div class="actions">
+          <button id="callCompleteBtn">POST /api/games/call-recorder/complete</button>
+        </div>
+
+        <div class="actions">
+          <button id="dailyTasksBtn">GET /api/games/daily-tasks</button>
+          <button id="leaderboardBtn">GET /api/games/leaderboard</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Response</h2>
+      <div id="output" class="output">No response yet.</div>
+    </section>
+  </main>
+
+  <script>
+    const lowRiskPreset = {
+      jitter_percent: 0.002,
+      jitter_abs: 0.00002,
+      jitter_rap: 0.001,
+      jitter_ppq: 0.001,
+      shimmer: 0.010,
+      shimmer_db: 0.08,
+      shimmer_apq3: 0.004,
+      shimmer_apq5: 0.005,
+      nhr: 0.005,
+      hnr: 26.0,
+      f0_mean: 180.0,
+      f0_max: 230.0,
+      f0_min: 140.0
+    };
+
+    const out = document.getElementById("output");
+    const tokenBox = document.getElementById("tokenBox");
+    const refreshTokenBox = document.getElementById("refreshTokenBox");
+    const pingStatus = document.getElementById("pingStatus");
+    const manualJson = document.getElementById("manualJson");
+    const profileUpdateJson = document.getElementById("profileUpdateJson");
+    const guardianAddJson = document.getElementById("guardianAddJson");
+    const guardianUpdateJson = document.getElementById("guardianUpdateJson");
+    const sessionIdInput = document.getElementById("sessionIdInput");
+    const guardianIdInput = document.getElementById("guardianIdInput");
+    const fappyTokenInput = document.getElementById("fappyToken");
+
+    function normalizeBaseUrl(raw) {
+      const input = (raw || "").trim();
+      if (!input) {
+        throw new Error("API Base URL is empty. Example: http://127.0.0.1:5000");
+      }
+
+      // Accept friendly input like "localhost:5000" by adding a protocol.
+      const withProtocol = /^https?:\/\//i.test(input) ? input : `http://${input}`;
+
+      let parsed;
+      try {
+        parsed = new URL(withProtocol);
+      } catch {
+        throw new Error(`Invalid API Base URL: ${input}`);
+      }
+
+      if (!parsed.hostname) {
+        throw new Error("API Base URL must include a hostname. Example: http://127.0.0.1:5000");
+      }
+
+      return `${parsed.protocol}//${parsed.host}`;
+    }
+
+    function baseUrl() {
+      return normalizeBaseUrl(document.getElementById("apiBase").value).replace(/\/$/, "");
+    }
+
+    function write(title, data) {
+      const t = new Date().toLocaleTimeString();
+      out.textContent = `[${t}] ${title}\n\n${JSON.stringify(data, null, 2)}`;
+    }
+
+    function fillIdHints(data) {
+      const d = (data && data.response && data.response.data) || {};
+      if (d.session_id) {
+        sessionIdInput.value = d.session_id;
+      }
+      if (d.guardian_id) {
+        guardianIdInput.value = d.guardian_id;
+      }
+      if (d.session_token) {
+        fappyTokenInput.value = d.session_token;
+      }
+    }
+
+    function setPing(kind, txt) {
+      pingStatus.className = `pill ${kind}`;
+      pingStatus.textContent = txt;
+    }
+
+    function setToken(v) {
+      tokenBox.value = v || "";
+      if (v) localStorage.setItem("mock_access_token", v);
+      else localStorage.removeItem("mock_access_token");
+    }
+
+    function setRefreshToken(v) {
+      refreshTokenBox.value = v || "";
+      if (v) localStorage.setItem("mock_refresh_token", v);
+      else localStorage.removeItem("mock_refresh_token");
+    }
+
+    function getToken() {
+      return tokenBox.value.trim() || localStorage.getItem("mock_access_token") || "";
+    }
+
+    function getRefreshToken() {
+      return refreshTokenBox.value.trim() || localStorage.getItem("mock_refresh_token") || "";
+    }
+
+    async function parseJson(res) {
+      const text = await res.text();
+      try { return JSON.parse(text); } catch { return { raw: text }; }
+    }
+
+    function requireTokenOrThrow() {
+      const token = getToken();
+      if (!token) {
+        throw new Error("No access token. Login first.");
+      }
+      return token;
+    }
+
+    async function apiCall(title, path, opts = {}) {
+      const apiBase = baseUrl();
+      document.getElementById("apiBase").value = apiBase;
+
+      const method = opts.method || "GET";
+      const headers = Object.assign({}, opts.headers || {});
+      if (opts.auth !== false) {
+        headers.Authorization = `Bearer ${requireTokenOrThrow()}`;
+      }
+
+      const req = { method, headers };
+      if (opts.json !== undefined) {
+        headers["Content-Type"] = "application/json";
+        req.body = JSON.stringify(opts.json);
+      } else if (opts.formData) {
+        req.body = opts.formData;
+      }
+
+      const res = await fetch(`${apiBase}${path}`, req);
+      const data = await parseJson(res);
+      const payload = { status: res.status, response: data, request: { method, path } };
+      write(title, payload);
+      fillIdHints(payload);
+      return { res, data };
+    }
+
+    manualJson.value = JSON.stringify(lowRiskPreset, null, 2);
+    setToken(localStorage.getItem("mock_access_token") || "");
+    setRefreshToken(localStorage.getItem("mock_refresh_token") || "");
+    profileUpdateJson.value = JSON.stringify({
+      phone: "9999999999",
+      gender: "Other",
+      notifications_enabled: true,
+      push_token: "ExponentPushToken[demo]"
+    }, null, 2);
+    guardianAddJson.value = JSON.stringify({
+      name: "Guardian One",
+      email: "guardian@example.com",
+      relationship: "Family",
+      phone: "8888888888",
+      notify_elevated: true,
+      notify_high: true,
+      notify_trend: true
+    }, null, 2);
+    guardianUpdateJson.value = JSON.stringify({
+      relationship: "Friend",
+      notify_trend: false
+    }, null, 2);
+
+    document.getElementById("presetBtn").addEventListener("click", () => {
+      manualJson.value = JSON.stringify(lowRiskPreset, null, 2);
+    });
+
+    document.getElementById("clearTokenBtn").addEventListener("click", () => {
+      setToken("");
+      setRefreshToken("");
+      write("Token", { message: "Access and refresh tokens cleared" });
+    });
+
+    document.getElementById("pingBtn").addEventListener("click", async () => {
+      setPing("warn", "Checking");
+      try {
+        const apiBase = baseUrl();
+        document.getElementById("apiBase").value = apiBase;
+        const res = await fetch(`${apiBase}/api/ping`);
+        const data = await parseJson(res);
+        write("GET /api/ping", { status: res.status, response: data });
+        if (res.ok) setPing("ok", "Online");
+        else setPing("bad", "Error");
+      } catch (e) {
+        setPing("bad", "Offline");
+        write("GET /api/ping", { error: String(e) });
+      }
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const body = {
+        name: document.getElementById("regName").value,
+        email: document.getElementById("regEmail").value,
+        password: document.getElementById("regPassword").value,
+        phone: document.getElementById("regPhone").value,
+        gender: document.getElementById("regGender").value
+      };
+
+      try {
+        const { data } = await apiCall("POST /api/auth/register", "/api/auth/register", {
+          method: "POST",
+          auth: false,
+          json: body
+        });
+        const token = data && data.data && data.data.access_token;
+        const refreshToken = data && data.data && data.data.refresh_token;
+        if (token) setToken(token);
+        if (refreshToken) setRefreshToken(refreshToken);
+      } catch (e) {
+        write("POST /api/auth/register", { error: String(e) });
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const body = {
+        email: document.getElementById("loginEmail").value,
+        password: document.getElementById("loginPassword").value
+      };
+
+      try {
+        const { data } = await apiCall("POST /api/auth/login", "/api/auth/login", {
+          method: "POST",
+          auth: false,
+          json: body
+        });
+        const token = data && data.data && data.data.access_token;
+        const refreshToken = data && data.data && data.data.refresh_token;
+        if (token) setToken(token);
+        if (refreshToken) setRefreshToken(refreshToken);
+      } catch (e) {
+        write("POST /api/auth/login", { error: String(e) });
+      }
+    });
+
+    document.getElementById("manualBtn").addEventListener("click", async () => {
+      let body;
+      try {
+        body = JSON.parse(manualJson.value);
+      } catch (e) {
+        write("POST /api/sessions/manual", { error: `Invalid JSON: ${String(e)}` });
+        return;
+      }
+
+      const token = getToken();
+      if (!token) {
+        write("POST /api/sessions/manual", { error: "No access token. Login first." });
+        return;
+      }
+
+      try {
+        await apiCall("POST /api/sessions/manual", "/api/sessions/manual", {
+          method: "POST",
+          json: body
+        });
+      } catch (e) {
+        write("POST /api/sessions/manual", { error: String(e) });
+      }
+    });
+
+    document.getElementById("uploadBtn").addEventListener("click", async () => {
+      const token = getToken();
+      if (!token) {
+        write("POST /api/sessions/upload", { error: "No access token. Login first." });
+        return;
+      }
+
+      const file = document.getElementById("audioFile").files[0];
+      if (!file) {
+        write("POST /api/sessions/upload", { error: "Select an audio file first." });
+        return;
+      }
+
+      const form = new FormData();
+      form.append("file", file);
+      form.append("game_type", document.getElementById("gameType").value);
+      form.append("duration_sec", document.getElementById("durationSec").value || "");
+
+      try {
+        await apiCall("POST /api/sessions/upload", "/api/sessions/upload", {
+          method: "POST",
+          formData: form
+        });
+      } catch (e) {
+        write("POST /api/sessions/upload", { error: String(e) });
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      try {
+        const refreshToken = getRefreshToken();
+        if (!refreshToken) throw new Error("No refresh token. Login first.");
+        const apiBase = baseUrl();
+        document.getElementById("apiBase").value = apiBase;
+        const res = await fetch(`${apiBase}/api/auth/refresh`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${refreshToken}` }
+        });
+        const data = await parseJson(res);
+        const token = data && data.data && data.data.access_token;
+        if (token) setToken(token);
+        write("POST /api/auth/refresh", { status: res.status, response: data });
+      } catch (e) {
+        write("POST /api/auth/refresh", { error: String(e) });
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("POST /api/auth/logout", "/api/auth/logout", { method: "POST" });
+      } catch (e) {
+        write("POST /api/auth/logout", { error: String(e) });
+      }
+    });
+
+    document.getElementById("getProfileBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/auth/profile", "/api/auth/profile");
+      } catch (e) {
+        write("GET /api/auth/profile", { error: String(e) });
+      }
+    });
+
+    document.getElementById("updateProfileBtn").addEventListener("click", async () => {
+      try {
+        const body = JSON.parse(profileUpdateJson.value || "{}");
+        await apiCall("PUT /api/auth/profile", "/api/auth/profile", { method: "PUT", json: body });
+      } catch (e) {
+        write("PUT /api/auth/profile", { error: String(e) });
+      }
+    });
+
+    document.getElementById("uploadPhotoBtn").addEventListener("click", async () => {
+      try {
+        const file = document.getElementById("profilePhotoFile").files[0];
+        if (!file) {
+          write("POST /api/auth/profile/photo", { error: "Select an image file first." });
+          return;
+        }
+        const form = new FormData();
+        form.append("file", file);
+        await apiCall("POST /api/auth/profile/photo", "/api/auth/profile/photo", { method: "POST", formData: form });
+      } catch (e) {
+        write("POST /api/auth/profile/photo", { error: String(e) });
+      }
+    });
+
+    document.getElementById("changePasswordBtn").addEventListener("click", async () => {
+      try {
+        const body = {
+          current_password: document.getElementById("currentPassword").value,
+          new_password: document.getElementById("newPassword").value
+        };
+        await apiCall("PUT /api/auth/change-password", "/api/auth/change-password", { method: "PUT", json: body });
+      } catch (e) {
+        write("PUT /api/auth/change-password", { error: String(e) });
+      }
+    });
+
+    document.getElementById("historyBtn").addEventListener("click", async () => {
+      try {
+        const p = new URLSearchParams();
+        p.set("page", document.getElementById("historyPage").value || "1");
+        p.set("per_page", document.getElementById("historyPerPage").value || "20");
+        const gameType = document.getElementById("historyGameType").value.trim();
+        const fromDate = document.getElementById("historyFromDate").value.trim();
+        const toDate = document.getElementById("historyToDate").value.trim();
+        if (gameType) p.set("game_type", gameType);
+        if (fromDate) p.set("from_date", fromDate);
+        if (toDate) p.set("to_date", toDate);
+        await apiCall("GET /api/sessions/history", `/api/sessions/history?${p.toString()}`);
+      } catch (e) {
+        write("GET /api/sessions/history", { error: String(e) });
+      }
+    });
+
+    document.getElementById("getSessionBtn").addEventListener("click", async () => {
+      try {
+        const sessionId = sessionIdInput.value.trim();
+        if (!sessionId) throw new Error("Enter a session ID first.");
+        await apiCall("GET /api/sessions/:id", `/api/sessions/${encodeURIComponent(sessionId)}`);
+      } catch (e) {
+        write("GET /api/sessions/:id", { error: String(e) });
+      }
+    });
+
+    document.getElementById("deleteSessionBtn").addEventListener("click", async () => {
+      try {
+        const sessionId = sessionIdInput.value.trim();
+        if (!sessionId) throw new Error("Enter a session ID first.");
+        await apiCall("DELETE /api/sessions/:id", `/api/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+      } catch (e) {
+        write("DELETE /api/sessions/:id", { error: String(e) });
+      }
+    });
+
+    document.getElementById("healthProfileBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/health/profile", "/api/health/profile");
+      } catch (e) {
+        write("GET /api/health/profile", { error: String(e) });
+      }
+    });
+
+    document.getElementById("healthTrendBtn").addEventListener("click", async () => {
+      try {
+        const days = document.getElementById("trendDays").value || "30";
+        await apiCall("GET /api/health/trend", `/api/health/trend?days=${encodeURIComponent(days)}`);
+      } catch (e) {
+        write("GET /api/health/trend", { error: String(e) });
+      }
+    });
+
+    document.getElementById("gamesBreakdownBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/health/games-breakdown", "/api/health/games-breakdown");
+      } catch (e) {
+        write("GET /api/health/games-breakdown", { error: String(e) });
+      }
+    });
+
+    document.getElementById("weeklyReportBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/health/weekly-report", "/api/health/weekly-report");
+      } catch (e) {
+        write("GET /api/health/weekly-report", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianAddBtn").addEventListener("click", async () => {
+      try {
+        const body = JSON.parse(guardianAddJson.value || "{}");
+        await apiCall("POST /api/guardians/add", "/api/guardians/add", { method: "POST", json: body });
+      } catch (e) {
+        write("POST /api/guardians/add", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianListBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/guardians/list", "/api/guardians/list");
+      } catch (e) {
+        write("GET /api/guardians/list", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianNotifBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/guardians/notifications", "/api/guardians/notifications");
+      } catch (e) {
+        write("GET /api/guardians/notifications", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianUpdateBtn").addEventListener("click", async () => {
+      try {
+        const guardianId = guardianIdInput.value.trim();
+        if (!guardianId) throw new Error("Enter a guardian ID first.");
+        const body = JSON.parse(guardianUpdateJson.value || "{}");
+        await apiCall("PUT /api/guardians/:id", `/api/guardians/${encodeURIComponent(guardianId)}`, {
+          method: "PUT",
+          json: body
+        });
+      } catch (e) {
+        write("PUT /api/guardians/:id", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianDeleteBtn").addEventListener("click", async () => {
+      try {
+        const guardianId = guardianIdInput.value.trim();
+        if (!guardianId) throw new Error("Enter a guardian ID first.");
+        await apiCall("DELETE /api/guardians/:id", `/api/guardians/${encodeURIComponent(guardianId)}`, { method: "DELETE" });
+      } catch (e) {
+        write("DELETE /api/guardians/:id", { error: String(e) });
+      }
+    });
+
+    document.getElementById("guardianVerifyBtn").addEventListener("click", () => {
+      try {
+        const token = document.getElementById("guardianVerifyToken").value.trim();
+        if (!token) throw new Error("Enter a verification token first.");
+        const apiBase = baseUrl();
+        document.getElementById("apiBase").value = apiBase;
+        const verifyUrl = `${apiBase}/api/guardians/verify/${encodeURIComponent(token)}`;
+        window.open(verifyUrl, "_blank", "noopener,noreferrer");
+        write("GET /api/guardians/verify/:token", { opened: verifyUrl });
+      } catch (e) {
+        write("GET /api/guardians/verify/:token", { error: String(e) });
+      }
+    });
+
+    document.getElementById("fappyStartBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("POST /api/games/fappy-bird/start", "/api/games/fappy-bird/start", { method: "POST" });
+      } catch (e) {
+        write("POST /api/games/fappy-bird/start", { error: String(e) });
+      }
+    });
+
+    document.getElementById("fappyCompleteBtn").addEventListener("click", async () => {
+      try {
+        const file = document.getElementById("fappyFile").files[0];
+        const token = fappyTokenInput.value.trim();
+        if (!token) throw new Error("Start a fappy-bird session first or paste session token.");
+        if (!file) throw new Error("Select fappy-bird audio file first.");
+
+        const form = new FormData();
+        form.append("session_token", token);
+        form.append("file", file);
+        form.append("score", document.getElementById("fappyScore").value || "0");
+        form.append("duration_sec", document.getElementById("fappyDuration").value || "");
+
+        await apiCall("POST /api/games/fappy-bird/complete", "/api/games/fappy-bird/complete", {
+          method: "POST",
+          formData: form
+        });
+      } catch (e) {
+        write("POST /api/games/fappy-bird/complete", { error: String(e) });
+      }
+    });
+
+    document.getElementById("voiceTaskCompleteBtn").addEventListener("click", async () => {
+      try {
+        const file = document.getElementById("voiceTaskFile").files[0];
+        if (!file) throw new Error("Select voice task audio file first.");
+
+        const form = new FormData();
+        form.append("file", file);
+        form.append("task_type", document.getElementById("voiceTaskType").value || "aah");
+        form.append("task_score", document.getElementById("voiceTaskScore").value || "0");
+        form.append("duration_sec", document.getElementById("voiceTaskDuration").value || "");
+
+        await apiCall("POST /api/games/voice-task/complete", "/api/games/voice-task/complete", {
+          method: "POST",
+          formData: form
+        });
+      } catch (e) {
+        write("POST /api/games/voice-task/complete", { error: String(e) });
+      }
+    });
+
+    document.getElementById("callCompleteBtn").addEventListener("click", async () => {
+      try {
+        const file = document.getElementById("callFile").files[0];
+        if (!file) throw new Error("Select call-recorder audio file first.");
+
+        const form = new FormData();
+        form.append("file", file);
+        form.append("persona", document.getElementById("callPersona").value || "");
+        form.append("duration_sec", document.getElementById("callDuration").value || "");
+
+        await apiCall("POST /api/games/call-recorder/complete", "/api/games/call-recorder/complete", {
+          method: "POST",
+          formData: form
+        });
+      } catch (e) {
+        write("POST /api/games/call-recorder/complete", { error: String(e) });
+      }
+    });
+
+    document.getElementById("dailyTasksBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/games/daily-tasks", "/api/games/daily-tasks");
+      } catch (e) {
+        write("GET /api/games/daily-tasks", { error: String(e) });
+      }
+    });
+
+    document.getElementById("leaderboardBtn").addEventListener("click", async () => {
+      try {
+        await apiCall("GET /api/games/leaderboard", "/api/games/leaderboard");
+      } catch (e) {
+        write("GET /api/games/leaderboard", { error: String(e) });
+      }
+    });
+  </script>
+</body>
+</html>
